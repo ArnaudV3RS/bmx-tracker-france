@@ -24,31 +24,26 @@ body {
   color:var(--text);
   font-family:Arial,sans-serif;
 }
-
 header {
   text-align:center;
   padding:22px 10px;
 }
-
 h1 {
   margin:0;
   color:var(--orange);
   font-size:30px;
   font-weight:900;
 }
-
 .subtitle {
   margin-top:8px;
   color:var(--muted);
   font-size:12px;
   letter-spacing:2px;
 }
-
 .container {
   max-width:850px;
   margin:auto;
 }
-
 .card {
   background:var(--card);
   border:1px solid #244c70;
@@ -56,18 +51,15 @@ h1 {
   padding:18px;
   margin-bottom:16px;
 }
-
 h2 {
   margin:0 0 15px;
   font-size:19px;
 }
-
 .tabs {
   display:flex;
   gap:8px;
   margin-bottom:15px;
 }
-
 .tab {
   flex:1;
   padding:12px;
@@ -78,12 +70,10 @@ h2 {
   font-weight:bold;
   cursor:pointer;
 }
-
 .tab.active {
   background:var(--orange);
   color:#071b33;
 }
-
 input {
   width:100%;
   padding:14px;
@@ -94,7 +84,6 @@ input {
   font-size:16px;
   margin-bottom:10px;
 }
-
 button.action {
   width:100%;
   padding:14px;
@@ -106,26 +95,21 @@ button.action {
   font-size:15px;
   cursor:pointer;
 }
-
 button.import {
   background:var(--blue);
   color:white;
   border:1px solid var(--orange);
-  margin-top:10px;
 }
-
 button:disabled {
   opacity:.5;
   cursor:wait;
 }
-
 .status {
   color:var(--muted);
   font-size:13px;
   margin-top:12px;
   line-height:1.5;
 }
-
 .result {
   padding:13px;
   margin-top:10px;
@@ -133,39 +117,32 @@ button:disabled {
   background:#071b33;
   border-left:4px solid var(--orange);
 }
-
 .result strong { color:var(--orange); }
-
 .small {
   font-size:12px;
   color:var(--muted);
   margin-top:5px;
 }
-
 .stats {
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:10px;
 }
-
 .stat {
   padding:14px;
   background:#071b33;
   border-radius:9px;
   text-align:center;
 }
-
 .stat strong {
   display:block;
   color:var(--orange);
   font-size:24px;
 }
-
 .stat span {
   font-size:12px;
   color:var(--muted);
 }
-
 </style>
 </head>
 
@@ -183,19 +160,17 @@ button:disabled {
   <div class="tabs">
     <button class="tab active" id="pilotTab"
       onclick="changerMode('pilote')">PILOTE</button>
-
     <button class="tab" id="clubTab"
       onclick="changerMode('club')">CLUB</button>
   </div>
 
-  <input id="recherche"
-    placeholder="Nom et prénom du pilote">
+  <input id="recherche" placeholder="Nom et prénom du pilote">
 
   <button class="action" id="searchButton"
     onclick="rechercher()">RECHERCHER</button>
 
   <div class="status" id="status">
-    Saisis un nom pour commencer.
+    Importe les données Sqorz pour commencer.
   </div>
 </section>
 
@@ -207,17 +182,14 @@ button:disabled {
       <strong id="nbCourses">0</strong>
       <span>COURSES</span>
     </div>
-
     <div class="stat">
       <strong id="nbManches">0</strong>
       <span>MANCHES</span>
     </div>
-
     <div class="stat">
       <strong id="nbPodiums">0</strong>
       <span>PODIUMS</span>
     </div>
-
     <div class="stat">
       <strong id="nbResultats">0</strong>
       <span>RÉSULTATS</span>
@@ -231,9 +203,7 @@ button:disabled {
   <h2>Importation des données Sqorz</h2>
 
   <button class="action import" id="loadButton"
-    onclick="chargerDonnees()">
-    IMPORTER SQORZ
-  </button>
+    onclick="chargerDonnees()">IMPORTER SQORZ</button>
 
   <div class="status" id="dataStatus">
     Aucune donnée importée.
@@ -270,6 +240,18 @@ function changerMode(nouveauMode) {
     "Mode " + mode + " sélectionné.";
 }
 
+async function recuperer(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Erreur HTTP " + response.status +
+      " sur " + url);
+
+  }
+
+  return await response.json();
+}
+
 function parcourir(obj, callback, vus = new Set()) {
   if (!obj || typeof obj !== "object" || vus.has(obj)) return;
 
@@ -283,44 +265,19 @@ function parcourir(obj, callback, vus = new Set()) {
   }
 }
 
-async function recuperer(url) {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Erreur HTTP " + response.status);
-  }
-
-  return await response.json();
-}
-
-function extraireCodesOrganisations(data) {
-  const codes = new Set();
-
-  parcourir(data, obj => {
-    const code =
-      obj.accountCode ||
-      obj.orgCode ||
-      obj.organizationCode;
-
-    if (typeof code === "string" &&
-        /^[a-zA-Z0-9_-]+$/.test(code)) {
-      codes.add(code);
-    }
-  });
-
-  codes.add("ffc");
-  return [...codes];
-}
-
 function extraireEvenements(data) {
   const liste = new Map();
 
   parcourir(data, obj => {
-    const id = obj.eventId || obj._id;
+    const id =
+      obj.eventId ||
+      obj.eventSummary?.eventId ||
+      obj._id;
+
     const nom =
       obj.eventName ||
-      obj.name ||
-      obj.eventSummary?.eventName;
+      obj.eventSummary?.eventName ||
+      obj.name;
 
     const date =
       obj.eventDate ||
@@ -330,9 +287,9 @@ function extraireEvenements(data) {
     if (typeof id === "string" &&
         /^[a-fA-F0-9]{24}$/.test(id)) {
       liste.set(id, {
-        id,
-        nom: nom || "Course Sqorz",
-        date
+        id:id,
+        nom:nom || "Course Sqorz",
+        date:date
       });
     }
   });
@@ -342,87 +299,67 @@ function extraireEvenements(data) {
 
 async function chargerDonnees() {
   const bouton = document.getElementById("loadButton");
+  const zone = document.getElementById("dataStatus");
+
   bouton.disabled = true;
-
-  document.getElementById("dataStatus").textContent =
-    "Connexion à Sqorz...";
-
+  donneesChargees = false;
   evenements = [];
   detailsEvenements = [];
-  donneesChargees = false;
+
+  document.getElementById("resultats").innerHTML = "";
+
+  zone.textContent = "Connexion à Sqorz...";
 
   try {
-    const annuaire = await recuperer(WORKER + "/orgs");
-    const codes = extraireCodesOrganisations(annuaire);
-
-    document.getElementById("dataStatus").textContent =
-      "Récupération des courses...";
-
-    const organisations = await Promise.allSettled(
-      codes.map(code =>
-        recuperer(WORKER + "/org/" + encodeURIComponent(code))
-      )
-    );
-
-    organisations.forEach(resultat => {
-      if (resultat.status === "fulfilled") {
-        extraireEvenements(resultat.value).forEach(e => {
-          evenements.push(e);
-        });
-      }
-    });
-
+    // Récupération des événements FFC
     const ffc = await recuperer(WORKER + "/ffc");
 
-    extraireEvenements(ffc).forEach(e => {
-      evenements.push(e);
-    });
+    evenements = extraireEvenements(ffc);
 
-    const uniques = new Map();
-
-    evenements.forEach(e => uniques.set(e.id, e));
-    evenements = [...uniques.values()];
-
-    if (!evenements.length) {
-      throw new Error("Aucune course trouvée dans les données reçues.");
+    if (evenements.length === 0) {
+      throw new Error(
+        "Aucun événement trouvé dans la réponse FFC."
+      );
     }
 
-    document.getElementById("dataStatus").textContent =
+    zone.textContent =
       evenements.length + " courses trouvées. Importation des résultats...";
 
+    // Chargement des résultats par groupes de 4 courses
     for (let i = 0; i < evenements.length; i += 4) {
       const lot = evenements.slice(i, i + 4);
 
       const reponses = await Promise.allSettled(
-        lot.map(e => recuperer(WORKER + "/event/" + e.id))
+        lot.map(e =>
+          recuperer(WORKER + "/event/" + e.id)
+        )
       );
 
       reponses.forEach((r, index) => {
         if (r.status === "fulfilled") {
           detailsEvenements.push({
-            event: lot[index],
-            data: r.value
+            event:lot[index],
+            data:r.value
           });
         }
       });
 
-      document.getElementById("dataStatus").textContent =
+      zone.textContent =
         detailsEvenements.length + " / " +
-        evenements.length + " courses importées...";
+        evenements.length + " courses chargées...";
     }
 
     donneesChargees = true;
 
-    document.getElementById("dataStatus").textContent =
+    zone.textContent =
       "Import terminé : " + detailsEvenements.length +
-      " courses chargées.";
+      " courses chargées sur " + evenements.length + ".";
 
     document.getElementById("status").textContent =
-      "Sqorz est prêt. Tu peux rechercher un pilote ou un club.";
+      "Import terminé. Tu peux rechercher un pilote ou un club.";
 
   } catch (error) {
-    document.getElementById("dataStatus").textContent =
-      "Erreur : " + error.message;
+    zone.textContent = "Erreur : " + error.message;
   } finally {
     bouton.disabled = false;
   }
@@ -431,6 +368,8 @@ async function chargerDonnees() {
 function rechercher() {
   const terme = document.getElementById("recherche")
     .value.trim().toLowerCase();
+
+  const zone = document.getElementById("resultats");
 
   if (!terme) {
     document.getElementById("status").textContent =
@@ -444,7 +383,6 @@ function rechercher() {
     return;
   }
 
-  const zone = document.getElementById("resultats");
   zone.innerHTML = "";
 
   let courses = 0;
@@ -452,21 +390,25 @@ function rechercher() {
   let podiums = 0;
   let resultats = 0;
 
+  const dejaVus = new Set();
+
   detailsEvenements.forEach(item => {
     parcourir(item.data, obj => {
       const prenom = obj.firstName || obj.firstname || "";
       const nom = obj.lastName || obj.lastname || "";
+
       const club =
         obj.clubName ||
         obj.teamName ||
         obj.organizationName ||
+        obj.club ||
         "";
 
       const identite =
-        (prenom + " " + nom).trim().toLowerCase();
+        (prenom + " " + nom).trim();
 
       const correspond = mode === "pilote"
-        ? identite.includes(terme)
+        ? identite.toLowerCase().includes(terme)
         : club.toLowerCase().includes(terme);
 
       if (!correspond || !identite) return;
@@ -475,13 +417,23 @@ function rechercher() {
         ? obj.competitorRankDetails
         : [];
 
+      const cle = item.event.id + "|" +
+        identite.toLowerCase() + "|" + club.toLowerCase();
+
+      if (dejaVus.has(cle)) return;
+      dejaVus.add(cle);
+
       courses++;
-      manches += details.length;
       resultats++;
 
-      if (details.some(d =>
-        Number(d.rank) >= 1 && Number(d.rank) <= 3
-      )) {
+      manches += details.length;
+
+      if (details.some(d => {
+        const position = Number(
+          d.racePosition ?? d.rank
+        );
+        return position >= 1 && position <= 3;
+      })) {
         podiums++;
       }
 
@@ -489,7 +441,7 @@ function rechercher() {
       bloc.className = "result";
 
       const titre = document.createElement("strong");
-      titre.textContent = prenom + " " + nom;
+      titre.textContent = identite;
 
       const course = document.createElement("div");
       course.textContent = item.event.nom +
@@ -523,7 +475,7 @@ function rechercher() {
   document.getElementById("nbPodiums").textContent = podiums;
   document.getElementById("nbResultats").textContent = resultats;
 
-  if (!zone.children.length) {
+  if (zone.children.length === 0) {
     zone.textContent =
       "Aucun résultat trouvé dans les courses importées.";
   }
