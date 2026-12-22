@@ -64,7 +64,6 @@ button:disabled { opacity:.5;cursor:wait; }
 </head>
 <body>
 <div class="container">
-
 <header>
   <h1>BMX TRACKER FRANCE</h1>
   <div class="subtitle">SUIVI • RÉSULTATS • PERFORMANCES</div>
@@ -97,7 +96,6 @@ button:disabled { opacity:.5;cursor:wait; }
   <button class="action import" id="loadButton" onclick="chargerDonnees()">IMPORTER SQORZ</button>
   <div class="status" id="dataStatus">Aucune donnée importée.</div>
 </section>
-
 </div>
 
 <script>
@@ -120,21 +118,17 @@ function changerMode(nouveauMode) {
 
 async function recuperer(url) {
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error("HTTP " + response.status + " : " + url);
-  }
+  if (!response.ok) throw new Error("HTTP " + response.status);
   return response.json();
 }
 
 function chargerListeEvenements(data) {
-  // On lit directement le tableau events de la réponse FFC.
   const liste = Array.isArray(data.events) ? data.events : [];
   const uniques = new Map();
 
   liste.forEach(e => {
     const resume = e.eventSummary || {};
     const id = e.eventId || resume.eventId;
-
     if (typeof id !== "string" || !/^[a-fA-F0-9]{24}$/.test(id)) return;
 
     uniques.set(id, {
@@ -143,7 +137,6 @@ function chargerListeEvenements(data) {
       date: e.eventDate || resume.eventDate || ""
     });
   });
-
   return [...uniques.values()];
 }
 
@@ -162,17 +155,13 @@ async function chargerDonnees() {
     const ffc = await recuperer(WORKER + "/ffc");
     evenements = chargerListeEvenements(ffc);
 
-    if (evenements.length === 0) {
-      throw new Error("La liste events ne contient aucun eventId reconnu.");
-    }
-
-    zone.textContent = evenements.length + " courses trouvées. Chargement des résultats...";
+    if (!evenements.length) throw new Error("Aucune course reconnue.");
 
     let erreurs = 0;
+    zone.textContent = evenements.length + " courses trouvées. Chargement...";
 
     for (let i = 0; i < evenements.length; i += 4) {
       const lot = evenements.slice(i, i + 4);
-
       const reponses = await Promise.allSettled(
         lot.map(e => recuperer(WORKER + "/event/" + e.id))
       );
@@ -189,23 +178,42 @@ async function chargerDonnees() {
       });
 
       zone.textContent =
-        detailsEvenements.length + " / " + evenements.length +
-        " courses chargées...";
+        detailsEvenements.length + " / " + evenements.length + " courses chargées...";
     }
 
     donneesChargees = true;
-    zone.textContent =
-      "Import terminé : " + detailsEvenements.length +
-      " courses chargées. " + erreurs + " erreur(s) éventuelle(s).";
-
-    document.getElementById("status").textContent =
-      "Import terminé. Recherche disponible.";
+    zone.textContent = "Import terminé : " + detailsEvenements.length +
+      " courses chargées. " + erreurs + " erreur(s).";
+    document.getElementById("status").textContent = "Import terminé. Recherche disponible.";
 
   } catch (error) {
     zone.textContent = "Erreur : " + error.message;
   } finally {
     bouton.disabled = false;
   }
+}
+
+/* Récupération des catégories, quelle que soit leur position dans la réponse */
+function trouverClasses(data) {
+  if (!data) return [];
+  if (Array.isArray(data.classRanks)) return data.classRanks;
+
+  if (data.event && Array.isArray(data.event.classRanks))
+    return data.event.classRanks;
+
+  if (data.data && Array.isArray(data.data.classRanks))
+    return data.data.classRanks;
+
+  if (data.eventData && Array.isArray(data.eventData.classRanks))
+    return data.eventData.classRanks;
+
+  return [];
+}
+
+/* Lecture des résultats du pilote */
+function trouverPilotes(classe) {
+  return Array.isArray(classe.competitorRankSummaries)
+    ? classe.competitorRankSummaries : [];
 }
 
 function rechercher() {
@@ -226,10 +234,10 @@ function rechercher() {
   const dejaVus = new Set();
 
   detailsEvenements.forEach(item => {
-    const classes = Array.isArray(item.data.classRanks) ? item.data.classRanks : [];
+    const classes = trouverClasses(item.data);
 
     classes.forEach(classe => {
-      const pilotes = classe.competitorRankSummaries || [];
+      const pilotes = trouverPilotes(classe);
 
       pilotes.forEach(p => {
         const prenom = p.firstName || "";
@@ -243,7 +251,9 @@ function rechercher() {
 
         if (!correspond || !identite) return;
 
-        const cle = item.event.id + "|" + identite.toLowerCase() + "|" + classe.classCode;
+        const cle = item.event.id + "|" + identite.toLowerCase() +
+          "|" + (classe.classCode || classe.classSetCode || "");
+
         if (dejaVus.has(cle)) return;
         dejaVus.add(cle);
 
@@ -272,7 +282,8 @@ function rechercher() {
 
         const categorie = document.createElement("div");
         categorie.className = "small";
-        categorie.textContent = "Catégorie : " + (classe.className || classe.classCode || "Non précisée");
+        categorie.textContent = "Catégorie : " +
+          (classe.className || classe.classCode || classe.classSetCode || "Non précisée");
 
         const clubElement = document.createElement("div");
         clubElement.className = "small";
@@ -280,15 +291,35 @@ function rechercher() {
 
         bloc.append(titre, course, categorie, clubElement);
 
+        if (p.plate) {
+          const plaque = document.createElement("div");
+          plaque.className = "small";
+          plaque.textContent = "Plaque : " + p.plate;
+          bloc.appendChild(plaque);
+        }
+
         details.forEach(d => {
           const ligne = document.createElement("div");
           ligne.className = "small";
+
+          const position = d.racePosition ?? d.rank ?? "N/C";
+          const numero = d.raceName ? " (course " + d.raceName + ")" : "";
+          const resultat = d.result !== undefined && d.result !== null
+            ? " — Résultat : " + d.result : "";
+
           ligne.textContent =
             (d.phaseName || d.raceName || "Manche") +
-            " — Position : " + (d.racePosition ?? d.rank ?? "N/C") +
-            (d.result ? " — " + d.result : "");
+            numero + " — Position : " + position + resultat;
+
           bloc.appendChild(ligne);
         });
+
+        if (!details.length) {
+          const ligne = document.createElement("div");
+          ligne.className = "small";
+          ligne.textContent = "Aucun détail de manche disponible.";
+          bloc.appendChild(ligne);
+        }
 
         zone.appendChild(bloc);
       });
@@ -304,7 +335,8 @@ function rechercher() {
     zone.textContent = "Aucun résultat trouvé dans les courses importées.";
   }
 
-  document.getElementById("status").textContent = courses + " résultat(s) trouvé(s).";
+  document.getElementById("status").textContent =
+    courses + " résultat(s) trouvé(s).";
 }
 
 document.getElementById("recherche").addEventListener("keydown", e => {
