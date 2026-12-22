@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMX TRACKER FRANCE</title>
+
 <style>
 :root {
   --orange:#ff7900;
@@ -14,67 +15,168 @@
   --muted:#b8cce0;
 }
 * { box-sizing:border-box; }
+
 body {
   margin:0;padding:18px;background:var(--dark);
   color:white;font-family:Arial,sans-serif;
 }
+
 .container { max-width:850px;margin:auto; }
+
 header { text-align:center;padding:22px 10px; }
-h1 { margin:0;color:var(--orange);font-size:30px;font-weight:900; }
-.subtitle { margin-top:8px;color:var(--muted);font-size:12px;letter-spacing:2px; }
+
+h1 {
+  margin:0;color:var(--orange);
+  font-size:30px;font-weight:900;
+}
+
+.subtitle {
+  margin-top:8px;color:var(--muted);
+  font-size:12px;letter-spacing:2px;
+}
+
 .card {
-  background:var(--card);border:1px solid #244c70;
-  border-radius:14px;padding:18px;margin-bottom:16px;
+  background:var(--card);
+  border:1px solid #244c70;
+  border-radius:14px;
+  padding:18px;margin-bottom:16px;
 }
+
 h2 { margin:0 0 15px;font-size:19px; }
-.tabs { display:flex;gap:8px;margin-bottom:15px; }
-.tab {
-  flex:1;padding:12px;border:1px solid var(--orange);
-  background:transparent;color:white;border-radius:8px;
-  font-weight:bold;cursor:pointer;
-}
-.tab.active { background:var(--orange);color:var(--dark); }
+
 input {
-  width:100%;padding:14px;border:1px solid #456887;
-  border-radius:8px;background:var(--dark);color:white;
-  font-size:16px;margin-bottom:10px;
+  width:100%;padding:14px;
+  border:1px solid #456887;
+  border-radius:8px;background:var(--dark);
+  color:white;font-size:16px;margin-bottom:10px;
 }
+
 button.action {
-  width:100%;padding:14px;border:0;border-radius:8px;
-  background:var(--orange);color:var(--dark);
-  font-weight:900;font-size:15px;cursor:pointer;
+  width:100%;padding:14px;border:0;
+  border-radius:8px;background:var(--orange);
+  color:var(--dark);font-weight:900;
+  font-size:15px;cursor:pointer;
 }
+
 button.import {
   background:var(--blue);color:white;
   border:1px solid var(--orange);
 }
+
 button:disabled { opacity:.5;cursor:wait; }
-.status { color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5; }
-.result {
-  padding:13px;margin-top:10px;border-radius:9px;
-  background:var(--dark);border-left:4px solid var(--orange);
+
+.status {
+  color:var(--muted);font-size:13px;
+  margin-top:12px;line-height:1.5;
 }
+
+.result {
+  padding:13px;margin-top:10px;
+  border-radius:9px;background:var(--dark);
+  border-left:4px solid var(--orange);
+}
+
 .result strong { color:var(--orange); }
-.small { font-size:12px;color:var(--muted);margin-top:5px; }
-.stats { display:grid;grid-template-columns:repeat(2,1fr);gap:10px; }
-.stat { padding:14px;background:var(--dark);border-radius:9px;text-align:center; }
-.stat strong { display:block;color:var(--orange);font-size:24px; }
-.stat span { font-size:12px;color:var(--muted); }
+
+.small {
+  font-size:12px;color:var(--muted);
+  margin-top:5px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.stat {
+  padding:14px;background:var(--dark);
+  border-radius:9px;text-align:center;
+}
+
+.stat strong {
+  display:block;color:var(--orange);
+  font-size:24px;
+}
+
+.stat span {
+  font-size:12px;color:var(--muted);
+}
 
 .yearButtons {
-  display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px;
+  display:flex;flex-wrap:wrap;
+  gap:8px;margin:16px 0 12px;
 }
+
 .yearButton {
   flex:1;min-width:65px;padding:11px 9px;
-  border:1px solid var(--orange);border-radius:8px;
-  background:transparent;color:white;font-weight:bold;
+  border:1px solid var(--orange);
+  border-radius:8px;background:transparent;
+  color:white;font-weight:bold;
   font-size:14px;cursor:pointer;
 }
+
 .yearButton.active {
   background:var(--orange);color:var(--dark);
 }
+
+.courseButton {
+  width:100%;text-align:left;
+  padding:15px;margin-top:10px;
+  border-radius:9px;
+  background:var(--dark);
+  border:1px solid #456887;
+  border-left:4px solid var(--orange);
+  color:white;cursor:pointer;
+}
+
+.courseButton:hover {
+  border-color:var(--orange);
+}
+
+.courseButton strong {
+  display:block;color:var(--orange);
+  font-size:15px;margin-bottom:5px;
+}
+
+.courseButton span {
+  display:block;color:var(--muted);
+  font-size:12px;
+}
+
+.backButton {
+  width:100%;padding:12px;
+  margin-bottom:12px;
+  border:1px solid var(--orange);
+  border-radius:8px;background:var(--blue);
+  color:white;font-weight:bold;cursor:pointer;
+}
+
+.categoryTitle {
+  margin-top:18px;padding:12px;
+  background:var(--blue);
+  border-radius:8px;
+  color:white;font-weight:bold;
+}
+
+.pilotLine {
+  padding:11px;margin-top:7px;
+  background:var(--dark);
+  border-radius:7px;
+  border-left:3px solid #456887;
+}
+
+.pilotLine strong {
+  color:var(--orange);
+}
+
+@media(max-width:500px) {
+  body { padding:10px; }
+  h1 { font-size:25px; }
+}
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -84,14 +186,20 @@ button:disabled { opacity:.5;cursor:wait; }
 </header>
 
 <section class="card">
-  <h2>Rechercher un pilote ou un club</h2>
-  <div class="tabs">
-    <button class="tab active" id="pilotTab" onclick="changerMode('pilote')">PILOTE</button>
-    <button class="tab" id="clubTab" onclick="changerMode('club')">CLUB</button>
+  <h2>Rechercher un pilote</h2>
+
+  <input id="recherche"
+    placeholder="Nom et prénom du pilote">
+
+  <button class="action" onclick="rechercher()">
+    RECHERCHER
+  </button>
+
+  <div class="status" id="status">
+    Importe les données Sqorz pour commencer.
   </div>
-  <input id="recherche" placeholder="Nom et prénom du pilote">
-  <button class="action" onclick="rechercher()">RECHERCHER</button>
-  <div class="status" id="status">Importe les données Sqorz pour commencer.</div>
+
+  <div id="resultatsPilote"></div>
 </section>
 
 <section class="card">
@@ -100,10 +208,25 @@ button:disabled { opacity:.5;cursor:wait; }
   <div class="yearButtons" id="yearButtons"></div>
 
   <div class="stats">
-    <div class="stat"><strong id="nbCourses">0</strong><span>COURSES</span></div>
-    <div class="stat"><strong id="nbManches">0</strong><span>MANCHES</span></div>
-    <div class="stat"><strong id="nbPodiums">0</strong><span>PODIUMS</span></div>
-    <div class="stat"><strong id="nbResultats">0</strong><span>RÉSULTATS</span></div>
+    <div class="stat">
+      <strong id="nbCourses">0</strong>
+      <span>COURSES</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbManches">0</strong>
+      <span>MANCHES</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbPodiums">0</strong>
+      <span>PODIUMS</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbResultats">0</strong>
+      <span>RÉSULTATS</span>
+    </div>
   </div>
 
   <div id="resultats"></div>
@@ -111,41 +234,29 @@ button:disabled { opacity:.5;cursor:wait; }
 
 <section class="card">
   <h2>Importation des données Sqorz</h2>
-  <button class="action import" id="loadButton" onclick="chargerDonnees()">IMPORTER SQORZ</button>
-  <div class="status" id="dataStatus">Aucune donnée importée.</div>
+
+  <button class="action import" id="loadButton"
+    onclick="chargerDonnees()">
+    IMPORTER SQORZ
+  </button>
+
+  <div class="status" id="dataStatus">
+    Aucune donnée importée.
+  </div>
 </section>
 
 </div>
 
 <script>
-const WORKER = "https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
+const WORKER =
+"https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
 
-let mode = "pilote";
 let detailsEvenements = [];
 let donneesChargees = false;
 
 let resultatsRecherche = [];
 let anneeSelectionnee = "TOUT";
-let anneesDisponibles = [];
-
-function changerMode(nouveauMode) {
-  mode = nouveauMode;
-
-  document.getElementById("pilotTab").classList.toggle("active", mode === "pilote");
-  document.getElementById("clubTab").classList.toggle("active", mode === "club");
-
-  document.getElementById("recherche").placeholder =
-    mode === "pilote" ? "Nom et prénom du pilote" : "Nom du club";
-
-  document.getElementById("resultats").innerHTML = "";
-  document.getElementById("yearButtons").innerHTML = "";
-
-  resultatsRecherche = [];
-  reinitialiserStats();
-
-  document.getElementById("status").textContent =
-    "Mode " + mode + " sélectionné.";
-}
+let evenementSelectionne = null;
 
 async function recuperer(url) {
   const response = await fetch(url);
@@ -157,11 +268,11 @@ async function recuperer(url) {
   return response.json();
 }
 
-function reinitialiserStats() {
-  document.getElementById("nbCourses").textContent = "0";
-  document.getElementById("nbManches").textContent = "0";
-  document.getElementById("nbPodiums").textContent = "0";
-  document.getElementById("nbResultats").textContent = "0";
+function trouverAnnee(date) {
+  if (!date) return "";
+
+  const match = String(date).match(/\b(20\d{2})\b/);
+  return match ? match[1] : "";
 }
 
 function chargerListeEvenements(data, organisation) {
@@ -194,18 +305,21 @@ async function chargerDonnees() {
   donneesChargees = false;
   detailsEvenements = [];
   resultatsRecherche = [];
-  anneesDisponibles = [];
+  evenementSelectionne = null;
   anneeSelectionnee = "TOUT";
 
   document.getElementById("resultats").innerHTML = "";
+  document.getElementById("resultatsPilote").innerHTML = "";
   document.getElementById("yearButtons").innerHTML = "";
+
   reinitialiserStats();
 
   try {
-    zone.textContent = "Récupération des organisations françaises...";
+    zone.textContent =
+      "Récupération des organisations françaises...";
 
-    // 1. Récupération de l'annuaire français
     const annuaire = await recuperer(WORKER + "/orgs");
+
     const organisations = Array.isArray(annuaire.accounts)
       ? annuaire.accounts : [];
 
@@ -214,9 +328,9 @@ async function chargerDonnees() {
     }
 
     zone.textContent =
-      organisations.length + " organisations trouvées. Recherche des courses...";
+      organisations.length +
+      " organisations trouvées. Recherche des courses...";
 
-    // 2. Récupération des événements de toutes les organisations
     const evenementsMap = new Map();
     let erreursOrganisations = 0;
 
@@ -225,7 +339,10 @@ async function chargerDonnees() {
 
       const reponses = await Promise.allSettled(
         lot.map(org =>
-          recuperer(WORKER + "/org/" + encodeURIComponent(org.accountCode))
+          recuperer(
+            WORKER + "/org/" +
+            encodeURIComponent(org.accountCode)
+          )
         )
       );
 
@@ -258,20 +375,22 @@ async function chargerDonnees() {
     const evenements = [...evenementsMap.values()];
 
     if (!evenements.length) {
-      throw new Error("Aucune course trouvée dans les organisations.");
+      throw new Error("Aucune course trouvée.");
     }
 
-    // 3. Récupération des résultats détaillés des courses
     let erreursCourses = 0;
 
     zone.textContent =
-      evenements.length + " courses trouvées. Chargement des résultats...";
+      evenements.length +
+      " courses trouvées. Chargement des résultats...";
 
     for (let i = 0; i < evenements.length; i += 4) {
       const lot = evenements.slice(i, i + 4);
 
       const reponses = await Promise.allSettled(
-        lot.map(e => recuperer(WORKER + "/event/" + e.id))
+        lot.map(e =>
+          recuperer(WORKER + "/event/" + e.id)
+        )
       );
 
       reponses.forEach((r, index) => {
@@ -287,14 +406,18 @@ async function chargerDonnees() {
 
       zone.textContent =
         "Résultats chargés : " +
-        detailsEvenements.length + " / " + evenements.length;
+        detailsEvenements.length + " / " +
+        evenements.length;
     }
 
     donneesChargees = true;
 
+    afficherBoutonsAnnees();
+    afficherListeCourses();
+
     zone.textContent =
-      "Import terminé : " + organisations.length +
-      " organisations consultées, " +
+      "Import terminé : " +
+      organisations.length + " organisations consultées, " +
       detailsEvenements.length + " courses chargées. " +
       erreursOrganisations + " erreur(s) organisation(s), " +
       erreursCourses + " erreur(s) course(s).";
@@ -309,45 +432,298 @@ async function chargerDonnees() {
   }
 }
 
-/* Récupération des catégories */
 function trouverClasses(data) {
   if (!data) return [];
 
   if (Array.isArray(data.classRanks)) return data.classRanks;
 
-  if (data.event && Array.isArray(data.event.classRanks))
+  if (data.event &&
+      Array.isArray(data.event.classRanks))
     return data.event.classRanks;
 
-  if (data.data && Array.isArray(data.data.classRanks))
+  if (data.data &&
+      Array.isArray(data.data.classRanks))
     return data.data.classRanks;
 
-  if (data.eventData && Array.isArray(data.eventData.classRanks))
+  if (data.eventData &&
+      Array.isArray(data.eventData.classRanks))
     return data.eventData.classRanks;
 
   return [];
 }
 
-/* Lecture des pilotes */
 function trouverPilotes(classe) {
   return Array.isArray(classe.competitorRankSummaries)
     ? classe.competitorRankSummaries : [];
 }
 
-/* Détermination de l'année d'une course */
-function trouverAnnee(date) {
-  if (!date) return "";
-
-  const match = String(date).match(/\b(20\d{2})\b/);
-  return match ? match[1] : "";
+function reinitialiserStats() {
+  document.getElementById("nbCourses").textContent = "0";
+  document.getElementById("nbManches").textContent = "0";
+  document.getElementById("nbPodiums").textContent = "0";
+  document.getElementById("nbResultats").textContent = "0";
 }
 
-/* Recherche du pilote ou du club */
+function obtenirEvenementsFiltres() {
+  return detailsEvenements.filter(item => {
+    if (anneeSelectionnee === "TOUT") return true;
+
+    return trouverAnnee(item.event.date) === anneeSelectionnee;
+  });
+}
+
+/* BOUTONS DES ANNÉES */
+
+function afficherBoutonsAnnees() {
+  const zone = document.getElementById("yearButtons");
+  zone.innerHTML = "";
+
+  const annees = [
+    ...new Set(
+      detailsEvenements
+        .map(item => trouverAnnee(item.event.date))
+        .filter(Boolean)
+    )
+  ].sort((a, b) => Number(b) - Number(a));
+
+  if (!annees.length) return;
+
+  ["TOUT", ...annees].forEach(annee => {
+    const bouton = document.createElement("button");
+
+    bouton.className = "yearButton";
+    bouton.textContent =
+      annee === "TOUT" ? "TOUTES" : annee;
+
+    bouton.classList.toggle(
+      "active",
+      annee === anneeSelectionnee
+    );
+
+    bouton.onclick = () => {
+      anneeSelectionnee = annee;
+      evenementSelectionne = null;
+
+      afficherBoutonsAnnees();
+      afficherListeCourses();
+    };
+
+    zone.appendChild(bouton);
+  });
+}
+
+/* LISTE DES COURSES */
+
+function afficherListeCourses() {
+  const zone = document.getElementById("resultats");
+  zone.innerHTML = "";
+
+  const liste = obtenirEvenementsFiltres();
+
+  reinitialiserStats();
+
+  document.getElementById("nbCourses").textContent =
+    liste.length;
+
+  if (!liste.length) {
+    zone.textContent = "Aucune course disponible.";
+    return;
+  }
+
+  const titre = document.createElement("div");
+  titre.className = "small";
+  titre.textContent =
+    "Clique sur une course pour consulter tous ses résultats.";
+
+  zone.appendChild(titre);
+
+  liste.sort((a, b) =>
+    String(b.event.date).localeCompare(String(a.event.date))
+  );
+
+  liste.forEach(item => {
+    const bouton = document.createElement("button");
+    bouton.className = "courseButton";
+
+    const nom = document.createElement("strong");
+    nom.textContent = item.event.nom;
+
+    const date = document.createElement("span");
+    date.textContent =
+      (item.event.date || "Date non précisée") +
+      (item.event.organisation
+        ? " • " + item.event.organisation
+        : "");
+
+    bouton.append(nom, date);
+
+    bouton.onclick = () => afficherCourse(item);
+
+    zone.appendChild(bouton);
+  });
+}
+
+/* AFFICHAGE DES RÉSULTATS D'UNE COURSE */
+
+function afficherCourse(item) {
+  evenementSelectionne = item;
+
+  const zone = document.getElementById("resultats");
+  zone.innerHTML = "";
+
+  const retour = document.createElement("button");
+  retour.className = "backButton";
+  retour.textContent = "← RETOUR AUX COURSES";
+  retour.onclick = afficherListeCourses;
+
+  zone.appendChild(retour);
+
+  const titre = document.createElement("h2");
+  titre.textContent = item.event.nom;
+  zone.appendChild(titre);
+
+  const date = document.createElement("div");
+  date.className = "small";
+  date.textContent =
+    (item.event.date || "") +
+    (item.event.organisation
+      ? " • " + item.event.organisation
+      : "");
+
+  zone.appendChild(date);
+
+  const classes = trouverClasses(item.data);
+
+  let totalPilotes = 0;
+  let totalManches = 0;
+  let totalPodiums = 0;
+
+  classes.forEach(classe => {
+    const pilotes = trouverPilotes(classe);
+
+    const nomClasse =
+      classe.className ||
+      classe.classCode ||
+      classe.classSetCode ||
+      "Catégorie";
+
+    const categorie = document.createElement("div");
+    categorie.className = "categoryTitle";
+    categorie.textContent =
+      nomClasse + " — " + pilotes.length + " pilotes";
+
+    zone.appendChild(categorie);
+
+    pilotes.forEach(p => {
+      totalPilotes++;
+
+      const prenom = p.firstName || "";
+      const nom = p.lastName || "";
+      const identite = (prenom + " " + nom).trim();
+
+      const details = Array.isArray(p.competitorRankDetails)
+        ? p.competitorRankDetails : [];
+
+      totalManches += details.length;
+
+      if (details.some(d => {
+        const pos = Number(d.racePosition ?? d.rank);
+        return pos >= 1 && pos <= 3;
+      })) {
+        totalPodiums++;
+      }
+
+      const bloc = document.createElement("div");
+      bloc.className = "pilotLine";
+
+      const nomPilote = document.createElement("strong");
+      nomPilote.textContent =
+        identite || "Pilote non renseigné";
+
+      bloc.appendChild(nomPilote);
+
+      const infos = document.createElement("div");
+      infos.className = "small";
+
+      const club =
+        p.clubName ||
+        p.teamName ||
+        p.organizationName ||
+        p.groupName ||
+        "";
+
+      infos.textContent =
+        (club ? "Club : " + club : "") +
+        (p.plate ? " • Plaque : " + p.plate : "");
+
+      bloc.appendChild(infos);
+
+      if (!details.length) {
+        const ligne = document.createElement("div");
+        ligne.className = "small";
+        ligne.textContent =
+          "Aucun détail de manche disponible.";
+        bloc.appendChild(ligne);
+      }
+
+      details.forEach(d => {
+        const ligne = document.createElement("div");
+        ligne.className = "small";
+
+        const position =
+          d.racePosition ?? d.rank ?? "N/C";
+
+        const numero = d.raceName
+          ? " (course " + d.raceName + ")"
+          : "";
+
+        const resultat =
+          d.result !== undefined && d.result !== null
+            ? " — Résultat : " + d.result
+            : "";
+
+        ligne.textContent =
+          (d.phaseName || d.raceName || "Manche") +
+          numero +
+          " — Position : " + position +
+          resultat;
+
+        bloc.appendChild(ligne);
+      });
+
+      zone.appendChild(bloc);
+    });
+  });
+
+  document.getElementById("nbCourses").textContent = "1";
+  document.getElementById("nbManches").textContent =
+    totalManches;
+  document.getElementById("nbPodiums").textContent =
+    totalPodiums;
+  document.getElementById("nbResultats").textContent =
+    totalPilotes;
+
+  if (!classes.length) {
+    const message = document.createElement("div");
+    message.className = "result";
+    message.textContent =
+      "Aucun résultat détaillé disponible pour cette course.";
+    zone.appendChild(message);
+  }
+}
+
+/* RECHERCHE PILOTE CONSERVÉE */
+
 function rechercher() {
   const terme = document.getElementById("recherche")
     .value.trim().toLowerCase();
 
+  const zone = document.getElementById("resultatsPilote");
+  zone.innerHTML = "";
+
   if (!terme) {
-    document.getElementById("status").textContent = "Saisis un nom.";
+    document.getElementById("status").textContent =
+      "Saisis un nom de pilote.";
     return;
   }
 
@@ -358,28 +734,17 @@ function rechercher() {
   }
 
   resultatsRecherche = [];
-
   const dejaVus = new Set();
 
   detailsEvenements.forEach(item => {
-    const classes = trouverClasses(item.data);
-
-    classes.forEach(classe => {
-      const pilotes = trouverPilotes(classe);
-
-      pilotes.forEach(p => {
+    trouverClasses(item.data).forEach(classe => {
+      trouverPilotes(classe).forEach(p => {
         const prenom = p.firstName || "";
         const nom = p.lastName || "";
-        const club = p.clubName || p.teamName ||
-          p.organizationName || "";
-
         const identite = (prenom + " " + nom).trim();
 
-        const correspond = mode === "pilote"
-          ? identite.toLowerCase().includes(terme)
-          : club.toLowerCase().includes(terme);
-
-        if (!correspond || !identite) return;
+        if (!identite ||
+            !identite.toLowerCase().includes(terme)) return;
 
         const cle = item.event.id + "|" +
           identite.toLowerCase() + "|" +
@@ -388,119 +753,56 @@ function rechercher() {
         if (dejaVus.has(cle)) return;
         dejaVus.add(cle);
 
-        const details = Array.isArray(p.competitorRankDetails)
-          ? p.competitorRankDetails : [];
-
         resultatsRecherche.push({
           identite,
-          club,
+          club: p.clubName || p.teamName ||
+            p.organizationName || p.groupName || "",
           evenement: item.event.nom,
           date: item.event.date,
-          annee: trouverAnnee(item.event.date),
           categorie: classe.className ||
             classe.classCode ||
             classe.classSetCode ||
             "Non précisée",
           plaque: p.plate || "",
-          details
+          details: Array.isArray(p.competitorRankDetails)
+            ? p.competitorRankDetails : []
         });
       });
     });
   });
 
-  // Années réellement présentes dans les résultats
-  anneesDisponibles = [
-    ...new Set(
-      resultatsRecherche
-        .map(r => r.annee)
-        .filter(Boolean)
-    )
-  ].sort((a, b) => Number(b) - Number(a));
-
-  anneeSelectionnee = "TOUT";
-
-  afficherBoutonsAnnees();
-  afficherResultats();
-
   document.getElementById("status").textContent =
     resultatsRecherche.length + " résultat(s) trouvé(s).";
-}
 
-/* Création des boutons d'années */
-function afficherBoutonsAnnees() {
-  const zone = document.getElementById("yearButtons");
-  zone.innerHTML = "";
+  if (!resultatsRecherche.length) {
+    zone.textContent = "Aucun pilote trouvé.";
+    return;
+  }
 
-  if (!resultatsRecherche.length) return;
-
-  const annees = ["TOUT", ...anneesDisponibles];
-
-  annees.forEach(annee => {
-    const bouton = document.createElement("button");
-    bouton.className = "yearButton";
-
-    bouton.textContent = annee === "TOUT" ? "TOUTES" : annee;
-
-    bouton.classList.toggle(
-      "active",
-      annee === anneeSelectionnee
-    );
-
-    bouton.addEventListener("click", () => {
-      anneeSelectionnee = annee;
-      afficherBoutonsAnnees();
-      afficherResultats();
-    });
-
-    zone.appendChild(bouton);
-  });
-}
-
-/* Affichage des résultats et calcul des statistiques */
-function afficherResultats() {
-  const zone = document.getElementById("resultats");
-  zone.innerHTML = "";
-
-  const liste = anneeSelectionnee === "TOUT"
-    ? resultatsRecherche
-    : resultatsRecherche.filter(
-        r => r.annee === anneeSelectionnee
-      );
-
-  let courses = liste.length;
-  let manches = 0;
-  let podiums = 0;
-  let resultats = liste.length;
-
-  liste.forEach(r => {
-    manches += r.details.length;
-
-    if (r.details.some(d => {
-      const position = Number(d.racePosition ?? d.rank);
-      return position >= 1 && position <= 3;
-    })) {
-      podiums++;
-    }
-
+  resultatsRecherche.forEach(r => {
     const bloc = document.createElement("div");
     bloc.className = "result";
 
     const titre = document.createElement("strong");
     titre.textContent = r.identite;
+    bloc.appendChild(titre);
 
     const course = document.createElement("div");
-    course.textContent = r.evenement +
-      (r.date ? " — " + r.date : "");
+    course.textContent =
+      r.evenement + (r.date ? " — " + r.date : "");
+    bloc.appendChild(course);
 
     const categorie = document.createElement("div");
     categorie.className = "small";
-    categorie.textContent = "Catégorie : " + r.categorie;
+    categorie.textContent =
+      "Catégorie : " + r.categorie;
+    bloc.appendChild(categorie);
 
-    const clubElement = document.createElement("div");
-    clubElement.className = "small";
-    clubElement.textContent = r.club ? "Club : " + r.club : "";
-
-    bloc.append(titre, course, categorie, clubElement);
+    const club = document.createElement("div");
+    club.className = "small";
+    club.textContent =
+      r.club ? "Club : " + r.club : "";
+    bloc.appendChild(club);
 
     if (r.plaque) {
       const plaque = document.createElement("div");
@@ -513,44 +815,23 @@ function afficherResultats() {
       const ligne = document.createElement("div");
       ligne.className = "small";
 
-      const position = d.racePosition ?? d.rank ?? "N/C";
-      const numero = d.raceName
-        ? " (course " + d.raceName + ")" : "";
-      const resultat = d.result !== undefined &&
-        d.result !== null
-        ? " — Résultat : " + d.result : "";
-
       ligne.textContent =
         (d.phaseName || d.raceName || "Manche") +
-        numero + " — Position : " + position + resultat;
+        " — Position : " +
+        (d.racePosition ?? d.rank ?? "N/C");
 
       bloc.appendChild(ligne);
     });
 
-    if (!r.details.length) {
-      const ligne = document.createElement("div");
-      ligne.className = "small";
-      ligne.textContent = "Aucun détail de manche disponible.";
-      bloc.appendChild(ligne);
-    }
-
     zone.appendChild(bloc);
   });
-
-  document.getElementById("nbCourses").textContent = courses;
-  document.getElementById("nbManches").textContent = manches;
-  document.getElementById("nbPodiums").textContent = podiums;
-  document.getElementById("nbResultats").textContent = resultats;
-
-  if (!liste.length) {
-    zone.textContent =
-      "Aucun résultat trouvé pour cette année.";
-  }
 }
 
-document.getElementById("recherche").addEventListener("keydown", e => {
-  if (e.key === "Enter") rechercher();
-});
+document.getElementById("recherche")
+  .addEventListener("keydown", e => {
+    if (e.key === "Enter") rechercher();
+  });
+
 </script>
 </body>
 </html>
