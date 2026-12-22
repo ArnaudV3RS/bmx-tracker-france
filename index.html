@@ -211,29 +211,23 @@ const champ = document.getElementById("recherche");
 const resultat = document.getElementById("resultat");
 
 function changerMode(nouveauMode) {
+  mode = nouveauMode;
 
-mode = nouveauMode;
+  document.getElementById("tabPilote").classList.toggle(
+    "active", mode === "pilote"
+  );
 
-document.getElementById("tabPilote").classList.toggle(
-"active", mode === "
+  document.getElementById("tabClub").classList.toggle(
+    "active", mode === "club"
+  );
 
-champ.placeholder = mode === "pilote"
-? "Nom et prénom du pilote"
-: "Nom du club";
+  champ.placeholder = mode === "pilote"
+    ? "Nom et prénom du pilote"
+    : "Nom du club";
 
-resultat.textContent = mode === "pilote"
-? "Saisis le nom d'un pilote."
-: "Saisis le nom d'un club.";
-}
-
-  {
-async function rechercher() {
-const recherche = champ.value.trim();
-
-if (!recherche) {
-resultat.textContent = "Saisis un nom pour effectuer la recherche.";
-champ.focus();
-return;
+  resultat.textContent = mode === "pilote"
+    ? "Saisis le nom d'un pilote."
+    : "Saisis le nom d'un club.";
 }
 
 if (mode !== "pilote") {
