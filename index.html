@@ -1,99 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMX TRACKER FRANCE</title>
+<style>
+:root {
+--orange:#ff6900;
+--blue:#102b50;
+--dark:#081426;
+--card:#142641;
+--text:#f4f7fb;
+--muted:#a9b8ca;
+}
+* { box-sizing:border-box; }
+body {
+margin:0;
+font-family:Arial, sans-serif;
+background:var(--dark);
+color:var(--text);
+}
+header {
+background:linear-gradient(120deg,#102b50,#081426);
+padding:25px 16px;
+text-align:center;
+border-bottom:4px solid var(--orange);
+}
+.logo {
+font-size:30px;
+font-weight:900;
+letter-spacing:1px;
+}
+.logo span { color:var(--orange); }
+header p { color:var(--muted); margin:8px 0 0; }
+main {
+width:min(900px,94%);
+margin:25px auto;
+}
+.panel {
+background:var(--card);
+border:1px solid #263d5c;
+border-radius:14px;
+padding:20px;
+margin-bottom:18px;
+}
+h2 { margin:0 0 16px; font-size:20px; }
+.tabs {
+display:flex;
+gap:10px;
+margin-bottom:18px;
+}
+button {
+border:0;
+border-radius:9px;
+padding:13px 16px;
+font-weight:bold;
+cursor:pointer;
+}
+.tab {
+flex:1;
+background:#263d5c;
+color:white;
+}
+.tab.active {
+background:var(--orange);
+color:#111;
+}
+input {
+width:100%;
+padding:15px;
+border-radius:9px;
+border:1px solid #536781;
+background:#081426;
+color:white;
+font-size:16px;
+margin-bottom:12px;
+}
+.search {
+width:100%;
+background:var(--orange);
+color:#111;
+font-size:16px;
+}
+.secondary {
+background:#263d5c;
+color:white;
+}
+#resultat {
+margin-top:18px;
+line-height:1.6;
+overflow-wrap:anywhere;
+}
+.info {
+color:var(--muted);
+font-size:14px;
+}
+.result-card {
+background:#081426;
+border-radius:10px;
+padding:15px;
+margin-top:12px;
+border-left:4px solid var(--orange);
+}
+footer {
+text-align:center;
+color:var(--muted);
+padding:25px;
+font-size:12px;
+}
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">BMX <span>TRACKER</span> FRANCE</div>
+<p>Le suivi des pilotes et clubs BMX</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>Recherche</h2>
+
+<div class="tabs">
+<button class="tab active" id="tabPilote" onclick="changerMode('pilote')">
+PILOTE
+</button>
+<button class="tab" id="tabClub" onclick="changerMode('club')">
+CLUB
+</button>
+</div>
+
+<form id="formRecherche">
+<input
+id="recherche"
+type="search"
+placeholder="Nom et prénom du pilote"
+autocomplete="off"
+required
+>
+<button class="search" type="submit">RECHERCHER</button>
+</form>
+
+<div id="resultat" aria-live="polite">
+<p class="info">Choisis pilote ou club et saisis ta recherche.</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>Fonctionnalités BMX Tracker</h2>
+<div class="result-card">
+<strong>Recherche pilotes</strong>
+<p class="info">Préparation de la recherche dans les données Sqorz.</p>
+</div>
+<div class="result-card">
+<strong>Recherche clubs</strong>
+<p class="info">Retrouver les clubs BMX français.</p>
+</div>
+<div class="result-card">
+<strong>Résultats et statistiques</strong>
+<p class="info">Espace prévu pour les résultats, classements et historiques.</p>
+</div>
+</section>
+</main>
+
+<footer>
+BMX TRACKER FRANCE — Projet indépendant
+</footer>
+
 <script>
-const SQORZ = "https://our.sqorz.com/json";
+let mode = "pilote";
 
-let pilotes = [];
-let chargement = false;
-
-async function chargerDonnees() {
+const champ = document.getElementById("recherche");
 const resultat = document.getElementById("resultat");
-resultat.textContent = "Chargement des données Sqorz...";
 
-try {
-const reponse = await fetch(SQORZ + "/org/ffc");
-if (!reponse.ok) throw new Error("Erreur " + reponse.status);
+function changerMode(nouveauMode) {
+mode = nouveauMode;
 
-const organisation = await reponse.json();
-const evenements = [];
-
-function parcourir(objet) {
-if (!objet || typeof objet !== "object") return;
-
-if (Array.isArray(objet)) {
-objet.forEach(parcourir);
-return;
-}
-
-const id = objet._id || objet.eventId || objet.event_id;
-if (id && (objet.name || objet.eventName || objet.date)) {
-evenements.push(id);
-}
-
-Object.values(objet).forEach(parcourir);
-}
-
-parcourir(organisation);
-
-const ids = [...new Set(evenements)].slice(0, 30);
-if (!ids.length) throw new Error("Aucun événement trouvé");
-
-const reponses = await Promise.all(
-ids.map(id =>
-fetch(SQORZ + "/event/" + encodeURIComponent(id))
-.then(r => r.ok ? r.json() : null)
-.catch(() => null)
-)
+document.getElementById("tabPilote").classList.toggle(
+"active", mode === "pilote"
+);
+document.getElementById("tabClub").classList.toggle(
+"active", mode === "club"
 );
 
-pilotes = reponses.filter(Boolean);
-resultat.textContent =
-"Sqorz connecté : " + pilotes.length +
-" événements chargés. Tu peux rechercher un pilote.";
+champ.value = "";
+champ.placeholder = mode === "pilote"
+? "Nom et prénom du pilote"
+: "Nom du club";
 
-} catch (erreur) {
-resultat.textContent =
-"Connexion impossible : " + erreur.message;
+resultat.innerHTML =
+'<p class="info">Saisis un ' +
+(mode === "pilote" ? "nom de pilote" : "nom de club") +
+' pour commencer.</p>';
 }
-}
 
-function rechercher() {
-const nom = document.getElementById("recherche").value
-.trim().toLowerCase();
-const resultat = document.getElementById("resultat");
+document.getElementById("formRecherche").addEventListener(
+"submit", function(event) {
+event.preventDefault();
 
-if (!nom) {
-resultat.textContent = "Entre un nom de pilote.";
+const recherche = champ.value.trim();
+
+if (!recherche) {
+resultat.textContent = "Saisis un nom pour effectuer la recherche.";
 return;
 }
 
-const correspondances = [];
+resultat.innerHTML = "";
 
-function chercher(objet) {
-if (!objet || typeof objet !== "object") return;
+const carte = document.createElement("div");
+carte.className = "result-card";
 
-if (Array.isArray(objet)) {
-objet.forEach(chercher);
-return;
+const titre = document.createElement("strong");
+titre.textContent = mode === "pilote"
+? "Recherche pilote"
+: "Recherche club";
+
+const nom = document.createElement("p");
+nom.textContent = recherche;
+
+const message = document.createElement("p");
+message.className = "info";
+message.textContent =
+"Interface opérationnelle. La connexion aux données Sqorz reste à intégrer.";
+
+carte.append(titre, nom, message);
+resultat.appendChild(carte);
 }
-
-const texte = Object.entries(objet)
-.filter(([cle]) =>
-/name|rider|family|given|first|last|nom|prenom|plate/i.test(cle)
-)
-.map(([, valeur]) =>
-typeof valeur === "string" ? valeur : ""
-).join(" ").toLowerCase();
-
-if (texte.includes(nom)) correspondances.push(objet);
-
-Object.values(objet).forEach(chercher);
-}
-
-pilotes.forEach(chercher);
-
-resultat.textContent = correspondances.length
-? JSON.stringify(correspondances.slice(0, 30), null, 2)
-: "Aucun pilote trouvé dans les événements chargés.";
-}
-
-chargerDonnees();
+});
 </script>
+
+</body>
+</html>
