@@ -15,667 +15,527 @@
   --text:#ffffff;
   --muted:#b8cce0;
 }
-
 * { box-sizing:border-box; }
 
 body {
   margin:0;
-  font-family:Arial,sans-serif;
+  padding:18px;
   background:var(--dark);
   color:var(--text);
+  font-family:Arial,sans-serif;
 }
 
 header {
-  background:linear-gradient(120deg,#102b50,#081426);
-  padding:25px 16px;
   text-align:center;
-  border-bottom:4px solid var(--orange);
+  padding:22px 10px;
 }
 
-.logo {
+h1 {
+  margin:0;
+  color:var(--orange);
   font-size:30px;
   font-weight:900;
-  letter-spacing:1px;
 }
 
-.logo span { color:var(--orange); }
-
-header p { color:var(--muted); }
-
-main {
-  width:min(1000px,94%);
-  margin:25px auto;
+.subtitle {
+  margin-top:8px;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:2px;
 }
 
-.panel {
+.container {
+  max-width:850px;
+  margin:auto;
+}
+
+.card {
   background:var(--card);
-  border:1px solid #263d5c;
+  border:1px solid #244c70;
   border-radius:14px;
-  padding:20px;
-  margin-bottom:18px;
+  padding:18px;
+  margin-bottom:16px;
 }
 
-h2 { margin:0 0 16px; font-size:20px; }
+h2 {
+  margin:0 0 15px;
+  font-size:19px;
+}
 
 .tabs {
   display:flex;
-  gap:10px;
-  margin-bottom:18px;
-}
-
-button {
-  border:0;
-  border-radius:9px;
-  padding:13px 16px;
-  font-weight:bold;
-  cursor:pointer;
+  gap:8px;
+  margin-bottom:15px;
 }
 
 .tab {
   flex:1;
-  background:#263d5c;
+  padding:12px;
+  border:1px solid var(--orange);
+  background:transparent;
   color:white;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
 }
 
 .tab.active {
   background:var(--orange);
-  color:#111;
+  color:#071b33;
 }
 
 input {
   width:100%;
-  padding:15px;
-  border-radius:9px;
-  border:1px solid #536781;
-  background:#081426;
+  padding:14px;
+  border:1px solid #456887;
+  border-radius:8px;
+  background:#071b33;
   color:white;
   font-size:16px;
-  margin-bottom:12px;
+  margin-bottom:10px;
 }
 
-.search {
+button.action {
   width:100%;
+  padding:14px;
+  border:0;
+  border-radius:8px;
   background:var(--orange);
-  color:#111;
-  font-size:16px;
-  margin-bottom:12px;
-}
-
-.secondary {
-  width:100%;
-  background:#263d5c;
-  color:white;
+  color:#071b33;
+  font-weight:900;
   font-size:15px;
-  margin-bottom:8px;
+  cursor:pointer;
 }
 
-#resultat {
-  margin-top:18px;
-  line-height:1.6;
-  overflow-wrap:anywhere;
-}
-
-.info {
-  color:var(--muted);
-  font-size:14px;
-}
-
-.result-card {
-  background:#081426;
-  border-radius:10px;
-  padding:15px;
-  margin-top:12px;
-  border-left:4px solid var(--orange);
-}
-
-.result-card h3 {
-  margin-top:0;
-}
-
-.tag {
-  display:inline-block;
-  background:#263d5c;
-  border-radius:6px;
-  padding:4px 8px;
-  margin:3px;
-  font-size:12px;
-}
-
-.manche {
-  border-top:1px solid #263d5c;
-  padding-top:10px;
+button.import {
+  background:var(--blue);
+  color:white;
+  border:1px solid var(--orange);
   margin-top:10px;
 }
 
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:25px;
-  font-size:12px;
+button:disabled {
+  opacity:.5;
+  cursor:wait;
 }
 
-pre {
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  max-height:400px;
-  overflow:auto;
+.status {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:12px;
+  line-height:1.5;
+}
+
+.result {
+  padding:13px;
+  margin-top:10px;
+  border-radius:9px;
+  background:#071b33;
+  border-left:4px solid var(--orange);
+}
+
+.result strong { color:var(--orange); }
+
+.small {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.stat {
+  padding:14px;
+  background:#071b33;
+  border-radius:9px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  color:var(--orange);
+  font-size:24px;
+}
+
+.stat span {
+  font-size:12px;
+  color:var(--muted);
 }
 
 </style>
 </head>
 
 <body>
+<div class="container">
 
 <header>
-  <div class="logo">BMX <span>TRACKER</span> FRANCE</div>
-  <p>Le suivi national des pilotes et compétitions BMX</p>
+  <h1>BMX TRACKER FRANCE</h1>
+  <div class="subtitle">SUIVI • RÉSULTATS • PERFORMANCES</div>
 </header>
 
-<main>
-
-<section class="panel">
-  <h2>Recherche nationale</h2>
+<section class="card">
+  <h2>Rechercher un pilote ou un club</h2>
 
   <div class="tabs">
-    <button class="tab active" id="tabPilote"
+    <button class="tab active" id="pilotTab"
       onclick="changerMode('pilote')">PILOTE</button>
 
-    <button class="tab" id="tabCourse"
-      onclick="changerMode('course')">COURSES</button>
+    <button class="tab" id="clubTab"
+      onclick="changerMode('club')">CLUB</button>
   </div>
 
-  <input id="recherche" type="search"
-    placeholder="Nom et prénom du pilote"
-    autocomplete="off">
+  <input id="recherche"
+    placeholder="Nom et prénom du pilote">
 
-  <button class="search" onclick="rechercher()">
-    RECHERCHER
-  </button>
+  <button class="action" id="searchButton"
+    onclick="rechercher()">RECHERCHER</button>
 
-  <button class="secondary" onclick="chargerOrganisations()">
-    CHARGER LES ORGANISATIONS FRANÇAISES
-  </button>
-
-  <div id="resultat" aria-live="polite">
-    <p class="info">
-      Recherche des pilotes et des compétitions disponibles sur Sqorz.
-    </p>
+  <div class="status" id="status">
+    Saisis un nom pour commencer.
   </div>
 </section>
 
-<section class="panel">
-  <h2>Couverture des données</h2>
-  <p class="info">
-    BMX TRACKER utilise les données publiées et accessibles sur Sqorz.
-    Les manches et classements affichés dépendent des informations
-    réellement disponibles pour chaque compétition.
-  </p>
+<section class="card">
+  <h2>Analyse des performances</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="nbCourses">0</strong>
+      <span>COURSES</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbManches">0</strong>
+      <span>MANCHES</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbPodiums">0</strong>
+      <span>PODIUMS</span>
+    </div>
+
+    <div class="stat">
+      <strong id="nbResultats">0</strong>
+      <span>RÉSULTATS</span>
+    </div>
+  </div>
+
+  <div id="resultats"></div>
 </section>
 
-</main>
+<section class="card">
+  <h2>Importation des données Sqorz</h2>
 
-<footer>
-  BMX TRACKER FRANCE — Projet indépendant
-</footer>
+  <button class="action import" id="loadButton"
+    onclick="chargerDonnees()">
+    IMPORTER SQORZ
+  </button>
+
+  <div class="status" id="dataStatus">
+    Aucune donnée importée.
+  </div>
+</section>
+
+</div>
 
 <script>
-
-const API =
-  "https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
+const WORKER =
+"https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
 
 let mode = "pilote";
-let evenementsDisponibles = [];
-let rechercheEnCours = false;
-
-const champ = document.getElementById("recherche");
-const resultat = document.getElementById("resultat");
+let evenements = [];
+let detailsEvenements = [];
+let donneesChargees = false;
 
 function changerMode(nouveauMode) {
   mode = nouveauMode;
 
-  document.getElementById("tabPilote").classList.toggle(
-    "active", mode === "pilote"
-  );
+  document.getElementById("pilotTab")
+    .classList.toggle("active", mode === "pilote");
 
-  document.getElementById("tabCourse").classList.toggle(
-    "active", mode === "course"
-  );
+  document.getElementById("clubTab")
+    .classList.toggle("active", mode === "club");
 
-  champ.placeholder = mode === "pilote"
-    ? "Nom et prénom du pilote"
-    : "Nom de la compétition";
+  document.getElementById("recherche").placeholder =
+    mode === "pilote"
+      ? "Nom et prénom du pilote"
+      : "Nom du club";
 
-  resultat.textContent = mode === "pilote"
-    ? "Saisis le nom d'un pilote."
-    : "Saisis le nom d'une compétition.";
+  document.getElementById("resultats").innerHTML = "";
+  document.getElementById("status").textContent =
+    "Mode " + mode + " sélectionné.";
 }
 
-function normaliser(texte) {
-  return String(texte || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+function parcourir(obj, callback, vus = new Set()) {
+  if (!obj || typeof obj !== "object" || vus.has(obj)) return;
+
+  vus.add(obj);
+  callback(obj);
+
+  if (Array.isArray(obj)) {
+    obj.forEach(x => parcourir(x, callback, vus));
+  } else {
+    Object.values(obj).forEach(x => parcourir(x, callback, vus));
+  }
 }
 
-async function chargerJSON(url) {
-  const reponse = await fetch(url);
+async function recuperer(url) {
+  const response = await fetch(url);
 
-  if (!reponse.ok) {
-    throw new Error("Erreur HTTP " + reponse.status);
+  if (!response.ok) {
+    throw new Error("Erreur HTTP " + response.status);
   }
 
-  return await reponse.json();
+  return await response.json();
 }
 
-/* Recherche récursive des événements dans la réponse des organisations */
+function extraireCodesOrganisations(data) {
+  const codes = new Set();
 
-function extraireEvenements(donnees) {
-  const trouves = new Map();
-  const visites = new WeakSet();
+  parcourir(data, obj => {
+    const code =
+      obj.accountCode ||
+      obj.orgCode ||
+      obj.organizationCode;
 
-  function parcourir(objet) {
-    if (!objet || typeof objet !== "object") return;
-    if (visites.has(objet)) return;
-
-    visites.add(objet);
-
-    if (Array.isArray(objet)) {
-      objet.forEach(parcourir);
-      return;
+    if (typeof code === "string" &&
+        /^[a-zA-Z0-9_-]+$/.test(code)) {
+      codes.add(code);
     }
+  });
 
-    const resume = objet.eventSummary || {};
+  codes.add("ffc");
+  return [...codes];
+}
 
-    const id =
-      objet.eventId ||
-      resume.eventId;
+function extraireEvenements(data) {
+  const liste = new Map();
 
-    if (id && /^[a-fA-F0-9]{24}$/.test(String(id))) {
-      trouves.set(String(id), {
-        eventId: String(id),
-        eventName:
-          objet.eventName ||
-          resume.eventName ||
-          objet.name ||
-          resume.name ||
-          "Compétition Sqorz",
-        eventDate:
-          objet.eventDate ||
-          resume.eventDate ||
-          "",
-        eventEndDate:
-          objet.eventEndDate ||
-          resume.eventEndDate ||
-          "",
-        accountCode:
-          objet.accountCode ||
-          objet.orgCode ||
-          ""
+  parcourir(data, obj => {
+    const id = obj.eventId || obj._id;
+    const nom =
+      obj.eventName ||
+      obj.name ||
+      obj.eventSummary?.eventName;
+
+    const date =
+      obj.eventDate ||
+      obj.eventSummary?.eventDate ||
+      "";
+
+    if (typeof id === "string" &&
+        /^[a-fA-F0-9]{24}$/.test(id)) {
+      liste.set(id, {
+        id,
+        nom: nom || "Course Sqorz",
+        date
       });
     }
+  });
 
-    Object.values(objet).forEach(parcourir);
-  }
-
-  parcourir(donnees);
-
-  return Array.from(trouves.values());
+  return [...liste.values()];
 }
 
-/* Récupération des organisations et de leurs événements */
+async function chargerDonnees() {
+  const bouton = document.getElementById("loadButton");
+  bouton.disabled = true;
 
-async function chargerOrganisations() {
-  resultat.textContent =
-    "Récupération des organisations françaises Sqorz...";
+  document.getElementById("dataStatus").textContent =
+    "Connexion à Sqorz...";
+
+  evenements = [];
+  detailsEvenements = [];
+  donneesChargees = false;
 
   try {
-    const donnees = await chargerJSON(API + "/orgs");
+    const annuaire = await recuperer(WORKER + "/orgs");
+    const codes = extraireCodesOrganisations(annuaire);
 
-    evenementsDisponibles = extraireEvenements(donnees);
+    document.getElementById("dataStatus").textContent =
+      "Récupération des courses...";
 
-    if (evenementsDisponibles.length === 0) {
-      throw new Error(
-        "Aucun événement détecté dans la réponse des organisations."
-      );
-    }
-
-    afficherEvenements(evenementsDisponibles);
-
-  } catch (erreur) {
-    resultat.textContent =
-      "Impossible de charger les organisations : " +
-      erreur.message +
-      ". Vérifie la réponse de /orgs dans le Worker.";
-  }
-}
-
-function afficherEvenements(evenements) {
-  resultat.innerHTML = "";
-
-  const titre = document.createElement("h3");
-  titre.textContent =
-    evenements.length + " événement(s) détecté(s)";
-
-  resultat.appendChild(titre);
-
-  for (const evenement of evenements) {
-    const carte = document.createElement("div");
-    carte.className = "result-card";
-
-    const nom = document.createElement("h3");
-    nom.textContent = evenement.eventName;
-
-    const date = document.createElement("p");
-    date.textContent =
-      "Date : " + (evenement.eventDate || "Non renseignée");
-
-    const id = document.createElement("p");
-    id.className = "info";
-    id.textContent = "ID Sqorz : " + evenement.eventId;
-
-    carte.append(nom, date, id);
-    resultat.appendChild(carte);
-  }
-}
-
-/* Chargement des événements FFC en complément */
-
-async function chargerEvenementsFFC() {
-  const donnees = await chargerJSON(API + "/ffc");
-  return extraireEvenements(donnees);
-}
-
-/* Téléchargement des événements par groupes */
-
-async function telechargerCourses(evenements) {
-  const courses = [];
-  const erreurs = [];
-
-  for (let i = 0; i < evenements.length; i += 4) {
-    const groupe = evenements.slice(i, i + 4);
-
-    const reponses = await Promise.all(
-      groupe.map(async evenement => {
-        try {
-          const donnees = await chargerJSON(
-            API + "/event/" + evenement.eventId
-          );
-
-          return { evenement, donnees };
-        } catch (erreur) {
-          erreurs.push(evenement.eventId);
-          return null;
-        }
-      })
+    const organisations = await Promise.allSettled(
+      codes.map(code =>
+        recuperer(WORKER + "/org/" + encodeURIComponent(code))
+      )
     );
 
-    reponses.forEach(c => {
-      if (c) courses.push(c);
-    });
-
-    resultat.textContent =
-      "Analyse des compétitions : " +
-      Math.min(i + groupe.length, evenements.length) +
-      " / " + evenements.length;
-  }
-
-  return { courses, erreurs };
-}
-
-/* Recherche pilote */
-
-async function rechercherPilote(nomRecherche) {
-  resultat.textContent =
-    "Recherche des compétitions françaises...";
-
-  let evenements = [];
-
-  try {
-    const donneesOrgs = await chargerJSON(API + "/orgs");
-    evenements = extraireEvenements(donneesOrgs);
-  } catch (erreur) {
-    console.warn("Organisations indisponibles :", erreur);
-  }
-
-  try {
-    const ffc = await chargerEvenementsFFC();
-
-    const dejaVus = new Set(evenements.map(e => e.eventId));
-
-    for (const evenement of ffc) {
-      if (!dejaVus.has(evenement.eventId)) {
-        evenements.push(evenement);
-        dejaVus.add(evenement.eventId);
-      }
-    }
-  } catch (erreur) {
-    console.warn("Liste FFC indisponible :", erreur);
-  }
-
-  if (evenements.length === 0) {
-    throw new Error(
-      "Aucun événement accessible. Vérifie /orgs et /ffc."
-    );
-  }
-
-  evenementsDisponibles = evenements;
-
-  const recherche = normaliser(nomRecherche);
-  const mots = recherche.split(/\s+/);
-
-  const { courses, erreurs } =
-    await telechargerCourses(evenements);
-
-  const resultats = [];
-
-  for (const course of courses) {
-    const classes = course.donnees.classRanks || [];
-
-    for (const categorie of classes) {
-      const pilotes = categorie.competitorRankSummaries || [];
-
-      for (const pilote of pilotes) {
-        const prenom = pilote.firstName || "";
-        const nom = pilote.lastName || "";
-
-        const nomComplet = normaliser(prenom + " " + nom);
-        const nomInverse = normaliser(nom + " " + prenom);
-
-        const correspond =
-          nomComplet.includes(recherche) ||
-          nomInverse.includes(recherche) ||
-          mots.every(m => nomComplet.includes(m));
-
-        if (!correspond) continue;
-
-        resultats.push({
-          pilote,
-          categorie: categorie.className || categorie.classCode,
-          evenement: course.evenement,
-          details: pilote.competitorRankDetails || []
+    organisations.forEach(resultat => {
+      if (resultat.status === "fulfilled") {
+        extraireEvenements(resultat.value).forEach(e => {
+          evenements.push(e);
         });
       }
-    }
-  }
+    });
 
-  afficherResultatsPilote(resultats, erreurs, evenements.length);
-}
+    const ffc = await recuperer(WORKER + "/ffc");
 
-/* Affichage de la fiche pilote et de ses manches */
+    extraireEvenements(ffc).forEach(e => {
+      evenements.push(e);
+    });
 
-function afficherResultatsPilote(resultats, erreurs, totalCourses) {
-  resultat.innerHTML = "";
+    const uniques = new Map();
 
-  const titre = document.createElement("h3");
-  titre.textContent = "Résultats de recherche";
-  resultat.appendChild(titre);
+    evenements.forEach(e => uniques.set(e.id, e));
+    evenements = [...uniques.values()];
 
-  if (resultats.length === 0) {
-    resultat.textContent =
-      "Aucun pilote trouvé dans les " +
-      totalCourses +
-      " événements consultés. Événements non accessibles : " +
-      erreurs.length +
-      ".";
-    return;
-  }
-
-  const compteur = document.createElement("p");
-  compteur.textContent =
-    resultats.length + " résultat(s) trouvé(s)";
-  resultat.appendChild(compteur);
-
-  for (const ligne of resultats) {
-    const carte = document.createElement("div");
-    carte.className = "result-card";
-
-    const nom = document.createElement("h3");
-    nom.textContent =
-      (ligne.pilote.firstName || "") + " " +
-      (ligne.pilote.lastName || "");
-
-    const categorie = document.createElement("p");
-    categorie.textContent =
-      "Catégorie : " + (ligne.categorie || "Non renseignée");
-
-    const club = document.createElement("p");
-    club.textContent =
-      "Club : " +
-      (ligne.pilote.groupName || "Non renseigné");
-
-    const course = document.createElement("p");
-    course.textContent =
-      "Course : " + ligne.evenement.eventName;
-
-    const date = document.createElement("p");
-    date.textContent =
-      "Date : " + (ligne.evenement.eventDate || "Non renseignée");
-
-    const classement = document.createElement("p");
-    classement.textContent =
-      "Classement général : " +
-      (ligne.pilote.rank ?? "Non renseigné");
-
-    carte.append(
-      nom, categorie, club, course, date, classement
-    );
-
-    if (ligne.details.length > 0) {
-      const sousTitre = document.createElement("h4");
-      sousTitre.textContent = "Détail des manches";
-      carte.appendChild(sousTitre);
-
-      for (const detail of ligne.details) {
-        const manche = document.createElement("div");
-        manche.className = "manche";
-
-        const phase = document.createElement("strong");
-        phase.textContent =
-          detail.phaseName ||
-          detail.phaseCode ||
-          "Manche";
-
-        const infos = document.createElement("p");
-        infos.textContent =
-          "Course : " + (detail.raceName || "Non renseignée") +
-          " | Position : " + (detail.racePosition ?? "Non renseignée") +
-          " | Résultat : " + (detail.result ?? "Non renseigné") +
-          " | Points : " + (detail.score ?? "Non renseignés");
-
-        manche.append(phase, infos);
-        carte.appendChild(manche);
-      }
-    } else {
-      const absence = document.createElement("p");
-      absence.className = "info";
-      absence.textContent =
-        "Détail des manches non disponible dans cette réponse Sqorz.";
-      carte.appendChild(absence);
+    if (!evenements.length) {
+      throw new Error("Aucune course trouvée dans les données reçues.");
     }
 
-    resultat.appendChild(carte);
-  }
+    document.getElementById("dataStatus").textContent =
+      evenements.length + " courses trouvées. Importation des résultats...";
 
-  if (erreurs.length > 0) {
-    const avertissement = document.createElement("p");
-    avertissement.className = "info";
-    avertissement.textContent =
-      erreurs.length +
-      " événement(s) n'ont pas pu être consultés.";
-    resultat.appendChild(avertissement);
-  }
-}
+    for (let i = 0; i < evenements.length; i += 4) {
+      const lot = evenements.slice(i, i + 4);
 
-/* Recherche de compétitions */
+      const reponses = await Promise.allSettled(
+        lot.map(e => recuperer(WORKER + "/event/" + e.id))
+      );
 
-async function rechercherCourse(nomRecherche) {
-  resultat.textContent =
-    "Chargement des compétitions Sqorz...";
+      reponses.forEach((r, index) => {
+        if (r.status === "fulfilled") {
+          detailsEvenements.push({
+            event: lot[index],
+            data: r.value
+          });
+        }
+      });
 
-  let evenements = [];
-
-  try {
-    const donnees = await chargerJSON(API + "/orgs");
-    evenements = extraireEvenements(donnees);
-  } catch (erreur) {
-    console.warn(erreur);
-  }
-
-  try {
-    const ffc = await chargerEvenementsFFC();
-    const ids = new Set(evenements.map(e => e.eventId));
-
-    for (const evenement of ffc) {
-      if (!ids.has(evenement.eventId)) {
-        evenements.push(evenement);
-        ids.add(evenement.eventId);
-      }
+      document.getElementById("dataStatus").textContent =
+        detailsEvenements.length + " / " +
+        evenements.length + " courses importées...";
     }
-  } catch (erreur) {
-    console.warn(erreur);
-  }
 
-  evenementsDisponibles = evenements;
+    donneesChargees = true;
 
-  const recherche = normaliser(nomRecherche);
+    document.getElementById("dataStatus").textContent =
+      "Import terminé : " + detailsEvenements.length +
+      " courses chargées.";
 
-  const correspondances = evenements.filter(e =>
-    normaliser(e.eventName).includes(recherche)
-  );
+    document.getElementById("status").textContent =
+      "Sqorz est prêt. Tu peux rechercher un pilote ou un club.";
 
-  afficherEvenements(correspondances);
-}
-
-/* Lancement de la recherche */
-
-async function rechercher() {
-  const valeur = champ.value.trim();
-
-  if (!valeur) {
-    resultat.textContent = "Saisis une recherche.";
-    champ.focus();
-    return;
-  }
-
-  if (rechercheEnCours) return;
-
-  rechercheEnCours = true;
-
-  try {
-    if (mode === "pilote") {
-      await rechercherPilote(valeur);
-    } else {
-      await rechercherCourse(valeur);
-    }
-  } catch (erreur) {
-    resultat.textContent =
-      "Erreur : " + erreur.message;
+  } catch (error) {
+    document.getElementById("dataStatus").textContent =
+      "Erreur : " + error.message;
   } finally {
-    rechercheEnCours = false;
+    bouton.disabled = false;
   }
 }
 
+function rechercher() {
+  const terme = document.getElementById("recherche")
+    .value.trim().toLowerCase();
+
+  if (!terme) {
+    document.getElementById("status").textContent =
+      "Saisis un nom pour lancer la recherche.";
+    return;
+  }
+
+  if (!donneesChargees) {
+    document.getElementById("status").textContent =
+      "Clique d'abord sur IMPORTER SQORZ.";
+    return;
+  }
+
+  const zone = document.getElementById("resultats");
+  zone.innerHTML = "";
+
+  let courses = 0;
+  let manches = 0;
+  let podiums = 0;
+  let resultats = 0;
+
+  detailsEvenements.forEach(item => {
+    parcourir(item.data, obj => {
+      const prenom = obj.firstName || obj.firstname || "";
+      const nom = obj.lastName || obj.lastname || "";
+      const club =
+        obj.clubName ||
+        obj.teamName ||
+        obj.organizationName ||
+        "";
+
+      const identite =
+        (prenom + " " + nom).trim().toLowerCase();
+
+      const correspond = mode === "pilote"
+        ? identite.includes(terme)
+        : club.toLowerCase().includes(terme);
+
+      if (!correspond || !identite) return;
+
+      const details = Array.isArray(obj.competitorRankDetails)
+        ? obj.competitorRankDetails
+        : [];
+
+      courses++;
+      manches += details.length;
+      resultats++;
+
+      if (details.some(d =>
+        Number(d.rank) >= 1 && Number(d.rank) <= 3
+      )) {
+        podiums++;
+      }
+
+      const bloc = document.createElement("div");
+      bloc.className = "result";
+
+      const titre = document.createElement("strong");
+      titre.textContent = prenom + " " + nom;
+
+      const course = document.createElement("div");
+      course.textContent = item.event.nom +
+        (item.event.date ? " — " + item.event.date : "");
+
+      const clubElement = document.createElement("div");
+      clubElement.className = "small";
+      clubElement.textContent = club ? "Club : " + club : "";
+
+      bloc.append(titre, course, clubElement);
+
+      details.forEach(d => {
+        const ligne = document.createElement("div");
+        ligne.className = "small";
+
+        ligne.textContent =
+          (d.phaseName || d.raceName || "Manche") +
+          " — Position : " +
+          (d.racePosition ?? d.rank ?? "N/C") +
+          (d.result ? " — " + d.result : "");
+
+        bloc.appendChild(ligne);
+      });
+
+      zone.appendChild(bloc);
+    });
+  });
+
+  document.getElementById("nbCourses").textContent = courses;
+  document.getElementById("nbManches").textContent = manches;
+  document.getElementById("nbPodiums").textContent = podiums;
+  document.getElementById("nbResultats").textContent = resultats;
+
+  if (!zone.children.length) {
+    zone.textContent =
+      "Aucun résultat trouvé dans les courses importées.";
+  }
+
+  document.getElementById("status").textContent =
+    courses + " résultat(s) trouvé(s).";
+}
+
+document.getElementById("recherche")
+  .addEventListener("keydown", e => {
+    if (e.key === "Enter") rechercher();
+  });
 </script>
 
 </body>
