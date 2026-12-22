@@ -794,7 +794,9 @@ function afficherCoursesPilote() {
   );
 
   document.getElementById("titreCourses").textContent =
-    "COURSES DU PILOTE EN " + anneeSelectionnee;
+    "MES COURSES EN " + anneeSelectionnee +
+    " — " + courses.length +
+    (courses.length > 1 ? " COURSES" : " COURSE");
 
   if (!courses.length) {
     zone.textContent =
