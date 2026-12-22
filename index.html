@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -210,6 +211,8 @@ let mode = "pilote";
 const champ = document.getElementById("recherche");
 const resultat = document.getElementById("resultat");
 
+const api = "https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
+
 function changerMode(nouveauMode) {
   mode = nouveauMode;
 
@@ -230,181 +233,191 @@ function changerMode(nouveauMode) {
     : "Saisis le nom d'un club.";
 }
 
-if (mode !== "pilote") {
-resultat.textContent = "La recherche club sera ajoutée ensuite.";
-return;
+function normaliser(texte) {
+  return String(texte || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }
 
-const api = "https://shrill-mode-a105.arnaudlesmelezes.workers.dev";
-const normaliser = texte =>
-String(texte || "")
-.normalize("NFD")
-.replace(/[\u0300-\u036f]/g, "")
-.toLowerCase()
-.trim();
+async function rechercher() {
+  const recherche = champ.value.trim();
 
-resultat.textContent = "Recherche du pilote dans Sqorz...";
+  if (!recherche) {
+    resultat.textContent = "Saisis un nom pour effectuer la recherche.";
+    champ.focus();
+    return;
+  }
 
-try {
-const reponse = await fetch(api + "/ffc");
-if (!reponse.ok) throw new Error("Erreur liste Sqorz");
+  if (mode !== "pilote") {
+    resultat.textContent = "La recherche club sera ajoutée ensuite.";
+    return;
+  }
 
-const donnees = await reponse.json();
+  resultat.textContent = "Recherche du pilote dans Sqorz...";
 
-const evenements = (donnees.events || [])
-.filter(e =>
-e.sportType === "bmx" &&
-e.publish &&
-(e.completeScoredRaces > 0 || e.scoredRaces > 0)
-)
-.sort((a, b) =>
-b.eventDate.localeCompare(a.eventDate)
-)
-.slice(0, 60);
+  try {
+    const reponse = await fetch(api + "/ffc");
 
-const rechercheNormale = normaliser(recherche);
-const mots = rechercheNormale.split(/\s+/);
-const resultats = [];
+    if (!reponse.ok) {
+      throw new Error("Erreur liste Sqorz : " + reponse.status);
+    }
 
-for (let i = 0; i < evenements.length; i += 4) {
-const groupe = evenements.slice(i, i + 4);
+    const donnees = await reponse.json();
 
-const donneesCourses = await Promise.all(
-groupe.map(async evenement => {
-try {
-const r = await fetch(
-api + "/event/" + evenement.eventId
-);
-if (!r.ok) return null;
+    const evenements = (donnees.events || [])
+      .filter(e =>
+        e.sportType === "bmx" &&
+        e.publish &&
+        (e.completeScoredRaces > 0 || e.scoredRaces > 0)
+      )
+      .sort((a, b) =>
+        (b.eventDate || "").localeCompare(a.eventDate || "")
+      )
+      .slice(0, 60);
 
-return {
-evenement,
-donnees: await r.json()
-};
-} catch {
-return null;
+    const rechercheNormale = normaliser(recherche);
+    const mots = rechercheNormale.split(/\s+/);
+    const resultats = [];
+
+    for (let i = 0; i < evenements.length; i += 4) {
+      const groupe = evenements.slice(i, i + 4);
+
+      const donneesCourses = await Promise.all(
+        groupe.map(async evenement => {
+          try {
+            const r = await fetch(
+              api + "/event/" + evenement.eventId
+            );
+
+            if (!r.ok) return null;
+
+            return {
+              evenement,
+              donnees: await r.json()
+            };
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      for (const course of donneesCourses) {
+        if (!course || !Array.isArray(course.donnees.classRanks)) {
+          continue;
+        }
+
+        for (const categorie of course.donnees.classRanks) {
+          for (const pilote of categorie.competitorRankSummaries || []) {
+            const nomComplet = normaliser(
+              pilote.firstName + " " + pilote.lastName
+            );
+
+            const nomInverse = normaliser(
+              pilote.lastName + " " + pilote.firstName
+            );
+
+            const correspond =
+              nomComplet.includes(rechercheNormale) ||
+              nomInverse.includes(rechercheNormale) ||
+              mots.every(m => nomComplet.includes(m));
+
+            if (!correspond) continue;
+
+            resultats.push({
+              pilote,
+              categorie: categorie.className,
+              evenement: course.evenement
+            });
+          }
+        }
+      }
+    }
+
+    resultat.innerHTML = "";
+
+    const titre = document.createElement("h3");
+    titre.textContent = "Résultats de recherche";
+    resultat.appendChild(titre);
+
+    if (resultats.length === 0) {
+      resultat.textContent =
+        "Aucun pilote trouvé dans les 60 dernières compétitions terminées.";
+      return;
+    }
+
+    const compteur = document.createElement("p");
+    compteur.textContent =
+      resultats.length + " résultat(s) trouvé(s)";
+    resultat.appendChild(compteur);
+
+    for (const ligne of resultats) {
+      const carte = document.createElement("div");
+      carte.className = "result-card";
+
+      const nom = document.createElement("h3");
+      nom.textContent =
+        ligne.pilote.firstName + " " + ligne.pilote.lastName;
+
+      const infos = document.createElement("p");
+      infos.textContent =
+        "Course : " + ligne.evenement.eventName +
+        " | Date : " + ligne.evenement.eventDate;
+
+      const categorie = document.createElement("p");
+      categorie.textContent = "Catégorie : " + ligne.categorie;
+
+      const club = document.createElement("p");
+      club.textContent =
+        "Club : " + (ligne.pilote.groupName || "Non renseigné");
+
+      const classement = document.createElement("p");
+      classement.textContent =
+        "Classement : " + (ligne.pilote.rank ?? "Non renseigné");
+
+      carte.append(nom, infos, categorie, club, classement);
+      resultat.appendChild(carte);
+    }
+
+  } catch (erreur) {
+    resultat.textContent =
+      "Erreur de recherche Sqorz : " + erreur.message;
+  }
 }
-})
-);
-
-for (const course of donneesCourses) {
-if (!course || !Array.isArray(course.donnees.classRanks)) {
-continue;
-}
-
-for (const categorie of course.donnees.classRanks) {
-for (const pilote of categorie.competitorRankSummaries || []) {
-const nomComplet = normaliser(
-pilote.firstName + " " + pilote.lastName
-);
-
-const nomInverse = normaliser(
-pilote.lastName + " " + pilote.firstName
-);
-
-const correspond =
-nomComplet.includes(rechercheNormale) ||
-nomInverse.includes(rechercheNormale) ||
-mots.every(m => nomComplet.includes(m));
-
-if (!correspond) continue;
-
-resultats.push({
-pilote,
-categorie: categorie.className,
-evenement: course.evenement
-});
-}
-}
-}
-}
-
-resultat.innerHTML = "";
-
-const titre = document.createElement("h3");
-titre.textContent = "Résultats de recherche";
-resultat.appendChild(titre);
-
-if (resultats.length === 0) {
-resultat.textContent =
-"Aucun pilote trouvé dans les 60 dernières compétitions terminées.";
-return;
-}
-
-const compteur = document.createElement("p");
-compteur.textContent =
-resultats.length + " résultat(s) trouvé(s)";
-resultat.appendChild(compteur);
-
-for (const ligne of resultats) {
-const carte = document.createElement("div");
-carte.className = "result-card";
-
-const nom = document.createElement("h3");
-nom.textContent =
-ligne.pilote.firstName + " " + ligne.pilote.lastName;
-
-const infos = document.createElement("p");
-infos.textContent =
-"Course : " + ligne.evenement.eventName +
-" | Date : " + ligne.evenement.eventDate;
-
-const categorie = document.createElement("p");
-categorie.textContent = "Catégorie : " + ligne.categorie;
-
-const club = document.createElement("p");
-club.textContent =
-"Club : " + (ligne.pilote.groupName || "Non renseigné");
-
-const classement = document.createElement("p");
-classement.textContent =
-"Classement : " + (ligne.pilote.rank ?? "Non renseigné");
-
-carte.append(nom, infos, categorie, club, classement);
-resultat.appendChild(carte);
-}
-
-} catch (erreur) {
-resultat.textContent =
-"Erreur de recherche Sqorz : " + erreur.message;
-}
-
 
 async function chargerEvenementsSqorz() {
+  const sqorz_api = api + "/ffc";
 
-const sqorz_api = "https://shrill-mode-a105.arnaudlesmelezes.workers.dev/ffc";
+  resultat.textContent = "Connexion à Sqorz en cours...";
 
-resultat.textContent = "Connexion à Sqorz en cours...";
+  try {
+    const reponse = await fetch(sqorz_api);
 
-try {
+    console.log("Adresse appelée :", sqorz_api);
+    console.log("Statut HTTP :", reponse.status);
 
-const reponse = await fetch(sqorz_api);
-  console.log("Adresse appelée :",sqorz_api);
-  console.log("Statut HTTP :",reponse.status);
+    if (!reponse.ok) {
+      throw new Error("Erreur HTTP " + reponse.status);
+    }
 
-if (!reponse.ok) {
-throw new Error("Erreur HTTP " + reponse.status);
-}
+    const donnees = await reponse.json();
 
-const donnees = await reponse.json();
+    resultat.innerHTML = "";
 
-resultat.innerHTML = "";
+    const titre = document.createElement("h3");
+    titre.textContent = "Événements Sqorz récupérés";
 
-const titre = document.createElement("h3");
-titre.textContent = "Événements Sqorz récupérés";
+    const contenu = document.createElement("pre");
+    contenu.textContent = JSON.stringify(donnees, null, 2);
 
-const contenu = document.createElement("pre");
-contenu.textContent = JSON.stringify(donnees, null, 2);
+    resultat.append(titre, contenu);
 
-resultat.append(titre, contenu);
-
-} catch (erreur) {
-
-resultat.textContent =
-"Connexion Sqorz impossible : " + erreur.message +
-". Vérifie notamment si Sqorz autorise les requêtes depuis ce site.";
-
-}
+  } catch (erreur) {
+    resultat.textContent =
+      "Connexion Sqorz impossible : " + erreur.message +
+      ". Vérifie la connexion au serveur.";
+  }
 }
 
 </script>
