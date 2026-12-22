@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMX Tracker France</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    margin: 0;
+    text-align: center;
+}
+header {
+    background: #123d73;
+    color: white;
+    padding: 30px;
+}
+.container {
+    padding: 25px;
+}
+input {
+    padding: 15px;
+    width: 80%;
+    max-width: 500px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+button {
+    padding: 12px 20px;
+    background: #1976d2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+.card {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 600px;
+    border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🚴 BMX TRACKER FRANCE</h1>
+<p>Suivi et analyse des performances BMX</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🔎 Recherche pilote ou club</h2>
+
+<input type="text" id="recherche"
+placeholder="Nom du pilote ou du club">
+
+<br>
+
+<button onclick="rechercher()">Rechercher</button>
+
+<p id="resultat"></p>
+</div>
+
+<div class="card">
+<h2>📊 Analyse des performances</h2>
+<p>Historique des courses et des manches</p>
+<p>Comparaison des pilotes</p>
+<p>Probabilités de classement</p>
+</div>
+
+</div>
+
+<script>
+function rechercher() {
+    let nom = document.getElementById("recherche").value;
+    document.getElementById("resultat").innerText =
+    "Recherche de : " + nom +
+    " - Connexion Sqorz à venir.";
+}
+</script>
+
+</body>
+</html>
