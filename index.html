@@ -215,14 +215,7 @@ function changerMode(nouveauMode) {
 mode = nouveauMode;
 
 document.getElementById("tabPilote").classList.toggle(
-"active", mode === "pilote"
-);
-
-document.getElementById("tabClub").classList.toggle(
-"active", mode === "club"
-);
-
-champ.value = "";
+"active", mode === "
 
 champ.placeholder = mode === "pilote"
 ? "Nom et prénom du pilote"
@@ -233,6 +226,7 @@ resultat.textContent = mode === "pilote"
 : "Saisis le nom d'un club.";
 }
 
+  {
 async function rechercher() {
 const recherche = champ.value.trim();
 
