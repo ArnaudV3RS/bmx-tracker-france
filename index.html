@@ -232,3 +232,36 @@ resultat.appendChild(carte);
 
 </body>
 </html>
+const SQORZ_API = "https://our.sqorz.com/json/org/ffc";
+
+async function chargerEvenementsSqorz() {
+const resultat = document.getElementById("resultat");
+
+resultat.textContent = "Chargement des événements Sqorz...";
+
+try {
+const reponse = await fetch(SQORZ_API);
+
+if (!reponse.ok) {
+throw new Error("Erreur HTTP " + reponse.status);
+}
+
+const donnees = await reponse.json();
+
+resultat.innerHTML = "";
+
+const titre = document.createElement("h3");
+titre.textContent = "Connexion Sqorz réussie";
+
+const contenu = document.createElement("pre");
+contenu.style.whiteSpace = "pre-wrap";
+contenu.style.overflowWrap = "anywhere";
+contenu.textContent = JSON.stringify(donnees, null, 2);
+
+resultat.append(titre, contenu);
+
+} catch (erreur) {
+resultat.textContent =
+"Connexion impossible : " + erreur.message;
+}
+}
