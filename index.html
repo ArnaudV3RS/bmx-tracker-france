@@ -274,6 +274,8 @@ resultat.textContent = "Connexion à Sqorz en cours...";
 try {
 
 const reponse = await fetch(sqorz_api);
+  console.log("Adresse appelée :",sqorz_api);
+  console.log("Statut HTTP :",reponse.status);
 
 if (!reponse.ok) {
 throw new Error("Erreur HTTP " + reponse.status);
