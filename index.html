@@ -122,7 +122,7 @@ font-size:12px;
 <section class="panel">
 <h2>Recherche</h2>
 <button class="search" type="button" onclick="chargerEvenementsSqorz()">
-CHARGER LES DONNÉES SQORZ
+
 </button>
 
 <div class="tabs">
@@ -133,7 +133,10 @@ PILOTE
 CLUB
 </button>
 </div>
-
+<button class="search" type="button" onclick="chargerEvenementsSqorz()">
+CHARGER LES DONNÉES SQORZ
+</button>
+  
 <form id="formRecherche">
 <input
 id="recherche"
@@ -237,7 +240,7 @@ resultat.appendChild(carte);
 </html>
 const SQORZ_API = "https://our.sqorz.com/json/org/ffc";
 
-async function chargerEvenementsSqorz() {
+async function chargerEvenementsSqorz() }
 const resultat = document.getElementById("resultat");
 
 resultat.textContent = "Chargement des événements Sqorz...";
