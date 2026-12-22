@@ -1,58 +1,99 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BMX Tracker France</title>
-<style>
-body{font-family:Arial;background:#f0f4f8;margin:0;text-align:center}
-header{background:#123d73;color:white;padding:25px}
-.container{padding:20px}
-.card{background:white;padding:20px;margin:20px auto;max-width:600px;border-radius:12px}
-input{padding:15px;width:80%;max-width:500px;border:1px solid #ccc;border-radius:8px}
-button{padding:12px 20px;background:#1976d2;color:white;border:0;border-radius:8px;margin:10px;cursor:pointer}
-pre{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
-</style>
-</head>
-<body>
-<header>
-<h1>🚴 BMX TRACKER FRANCE</h1>
-<p>Suivi et analyse des performances BMX</p>
-</header>
-<div class="container">
-<div class="card">
-<h2>🔎 Recherche pilote ou club</h2>
-<input id="recherche" placeholder="Nom du pilote ou du club">
-<br>
-<button onclick="rechercher()">Rechercher</button>
-<p id="resultat">Prêt à rechercher</p>
-<pre id="details"></pre>
-</div>
-<div class="card">
-<h2>📊 Analyse des performances</h2>
-<p>Historique des courses et des manches</p>
-<p>Comparaison des pilotes</p>
-<p>Probabilités de classement</p>
-</div>
-</div>
 <script>
-async function rechercher(){
-const nom=document.getElementById("recherche").value.trim();
-const resultat=document.getElementById("resultat");
-const details=document.getElementById("details");
-details.textContent="";
-if(!nom){resultat.textContent="Saisis un nom.";return;}
-resultat.textContent="Connexion à Sqorz...";
-try{
-const r=await fetch("https://our.sqorz.com/json/regions/");
-if(!r.ok)throw new Error("HTTP "+r.status);
-const data=await r.json();
-resultat.textContent="Connexion Sqorz réussie. Régions reçues.";
-details.textContent=JSON.stringify(data,null,2);
-}catch(e){
-resultat.textContent="Erreur de connexion Sqorz : "+e.message;
+const SQORZ = "https://our.sqorz.com/json";
+
+let pilotes = [];
+let chargement = false;
+
+async function chargerDonnees() {
+const resultat = document.getElementById("resultat");
+resultat.textContent = "Chargement des données Sqorz...";
+
+try {
+const reponse = await fetch(SQORZ + "/org/ffc");
+if (!reponse.ok) throw new Error("Erreur " + reponse.status);
+
+const organisation = await reponse.json();
+const evenements = [];
+
+function parcourir(objet) {
+if (!objet || typeof objet !== "object") return;
+
+if (Array.isArray(objet)) {
+objet.forEach(parcourir);
+return;
+}
+
+const id = objet._id || objet.eventId || objet.event_id;
+if (id && (objet.name || objet.eventName || objet.date)) {
+evenements.push(id);
+}
+
+Object.values(objet).forEach(parcourir);
+}
+
+parcourir(organisation);
+
+const ids = [...new Set(evenements)].slice(0, 30);
+if (!ids.length) throw new Error("Aucun événement trouvé");
+
+const reponses = await Promise.all(
+ids.map(id =>
+fetch(SQORZ + "/event/" + encodeURIComponent(id))
+.then(r => r.ok ? r.json() : null)
+.catch(() => null)
+)
+);
+
+pilotes = reponses.filter(Boolean);
+resultat.textContent =
+"Sqorz connecté : " + pilotes.length +
+" événements chargés. Tu peux rechercher un pilote.";
+
+} catch (erreur) {
+resultat.textContent =
+"Connexion impossible : " + erreur.message;
 }
 }
+
+function rechercher() {
+const nom = document.getElementById("recherche").value
+.trim().toLowerCase();
+const resultat = document.getElementById("resultat");
+
+if (!nom) {
+resultat.textContent = "Entre un nom de pilote.";
+return;
+}
+
+const correspondances = [];
+
+function chercher(objet) {
+if (!objet || typeof objet !== "object") return;
+
+if (Array.isArray(objet)) {
+objet.forEach(chercher);
+return;
+}
+
+const texte = Object.entries(objet)
+.filter(([cle]) =>
+/name|rider|family|given|first|last|nom|prenom|plate/i.test(cle)
+)
+.map(([, valeur]) =>
+typeof valeur === "string" ? valeur : ""
+).join(" ").toLowerCase();
+
+if (texte.includes(nom)) correspondances.push(objet);
+
+Object.values(objet).forEach(chercher);
+}
+
+pilotes.forEach(chercher);
+
+resultat.textContent = correspondances.length
+? JSON.stringify(correspondances.slice(0, 30), null, 2)
+: "Aucun pilote trouvé dans les événements chargés.";
+}
+
+chargerDonnees();
 </script>
-</body>
-</html>
